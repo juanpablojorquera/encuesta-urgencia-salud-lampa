@@ -337,10 +337,15 @@ export async function mountSurvey(appEl, slug = "sapu-lampa") {
           r.start();
         });
       }
-      document.getElementById("btn-next").addEventListener("click", () => {
+      document.getElementById("btn-next").addEventListener("click", async () => {
         stopSpeech();
         answers[q.id] = input.value.trim();
-        currentStep += 1;
+        if (isLast) {
+          await submitOrQueueResponse({ center_slug: center.slug, ...answers });
+          currentStep = total + 1;
+        } else {
+          currentStep += 1;
+        }
         render();
       });
       document.getElementById("btn-back").addEventListener("click", () => {
