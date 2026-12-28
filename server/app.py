@@ -21,29 +21,18 @@ DAYS_ES = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Dom
 LIKERT_4 = ["Totalmente en desacuerdo", "En desacuerdo", "De acuerdo", "Totalmente de acuerdo"]
 
 EXCEL_DIMENSIONS = [
-    ("q1_quien", "¿Quién responde esta encuesta?", ["Usuario/a directo/a", "Familiar, tutor/a o cuidador/a responsable", "Respuestas compartidas (Usuario/a con apoyo de su cuidador/a)"]),
-    ("q2_edad", "Rango de edad de la persona atendida", ["0 A 18 AÑOS", "18 A 22 AÑOS", "23 A 44 AÑOS", "45 O MAS AÑOS"]),
-    ("q3_centro", "Centro evaluado", ["COSAM LAMPA", "COSAM BATUCO", "SALA SIETE COLORES"]),
-    ("q4_recepcion", "Trato en recepción", LIKERT_4),
-    ("q5_derivacion", "Tiempo desde derivación CESFAM/CECOSF", LIKERT_4),
-    ("q6_escucha", "Escucha del equipo profesional", LIKERT_4),
-    ("q7_privacidad", "Privacidad y confidencialidad", LIKERT_4),
-    ("q8_explicaciones_diag", "Explicaciones sobre diagnóstico/tratamiento", LIKERT_4),
-    ("q9_citacion", "Llamado dentro de rango razonable", LIKERT_4),
-    ("q10_explicaciones_cond", "Explicaciones fáciles de entender", LIKERT_4),
-    ("q11_plan_trabajo", "Gustos, fortalezas e intereses en plan", LIKERT_4),
-    ("q12_libertad", "Libertad para aceptar/rechazar tratamiento", LIKERT_4),
-    ("q13_orientaciones", "Orientaciones prácticas útiles", LIKERT_4),
-    ("q14_acompanado", "Acompañamiento en la atención", LIKERT_4),
-    ("q15_coordinacion", "Coordinación con CESFAM/escuela", LIKERT_4),
-    ("q16_calidad_vida", "Mejora de calidad de vida y bienestar", LIKERT_4),
-    ("q17_satisfaccion", "Satisfacción general (1-5)", [5, 4, 3, 2, 1]),
-    ("q19_limpieza", "Limpieza (1-5)", [5, 4, 3, 2, 1]),
-    ("q20_senalizacion", "Señalización (1-5)", [5, 4, 3, 2, 1]),
-    ("q21_comodidad", "Comodidad (1-5)", [5, 4, 3, 2, 1]),
-    ("q22_infraestructura", "Infraestructura general (1-5)", [5, 4, 3, 2, 1]),
-    ("q23_sensorial", "Espacios tranquilos (ruido y luz)", LIKERT_4),
-    ("q24_canal", "Canal de información preferido", ["Tik Tok", "Instagram", "Whatsapp", "Facebook", "Radio", "No me interesa recibir información de los Servicios de salud de la comuna de Lampa", "otros"]),
+    ("q1_usted_es", "Usted es", ["Paciente", "Acompañante"]),
+    ("q2_servicio", "Servicio de Urgencia Evaluado", ["SAPU Lampa", "SUR Batuco", "SUR JUAN PABLO II"]),
+    ("q3_horario", "Horario Aproximado", ["Mañana (08:00 - 12:00)", "Tarde (12:01 - 18:00)", "Noche (18:01 - 23:59)", "Madrugada (00:00 - 07:59)"]),
+    ("q4_bienvenida", "Escala Bienvenida", ["Muy Bueno", "Bueno", "Regular", "Malo", "No Corresponde"]),
+    ("q5_triage", "Explicación Triage", ["Si", "No", "No recuerdo"]),
+    ("q6_atencion_clinica", "Escala Atención Clínica", ["Muy Bueno", "Bueno", "Regular", "Malo", "No tuve contacto"]),
+    ("q7_acuerdo", "Nivel de Acuerdo", ["Muy de acuerdo", "De acuerdo", "Desacuerdo", "Muy en desacuerdo"]),
+    ("q8_infraestructura", "Escala Infraestructura", ["Muy Bueno", "Bueno", "Regular", "Malo"]),
+    ("q9_trato", "Calificación Trato", ["Muy respetuoso y humano", "Respetuoso y humano", "Poco respetuoso", "Nada respetuoso"]),
+    ("q10_satisfaccion", "Satisfacción General (1 a 5)", [5, 4, 3, 2, 1]),
+    ("q11_mejorar", "Principal Aspecto a Mejorar", ["Recepción", "Información entregada", "Trato del personal", "Tiempo de espera", "Comunicación clínica", "Limpieza", "Infraestructura", "Coordinación", "Otro"]),
+    ("q12_canal", "Canal de Información Preferido", ["Tik Tok", "Instagram", "Whatsapp", "Facebook", "Radio", "No me interesa recibir información de los Servicios de Urgencia de Lampa", "Otro"]),
 ]
 
 
@@ -192,7 +181,7 @@ class RequestHandler(BaseHTTPRequestHandler):
         conn = get_connection()
         try:
             if path.startswith("/api/centers/public/"):
-                slug = path.split("/api/centers/public/", 1)[1].strip("/") or "cosam"
+                slug = path.split("/api/centers/public/", 1)[1].strip("/") or "sapu-lampa"
                 row = conn.execute(
                     "SELECT id, name, slug, active FROM centers WHERE slug = ? AND active = 1",
                     (slug,),
@@ -200,6 +189,17 @@ class RequestHandler(BaseHTTPRequestHandler):
                 if not row:
                     return json_response(self, 404, {"error": "Centro no encontrado o inactivo"})
                 return json_response(self, 200, dict(row))
+
+            if path == "/api/auth/change-password":
+                auth_user = get_auth_user(self, conn)
+                if not auth_user:
+                    return json_response(self, 401, {"error": "No autorizado"})
+                new_password = body.get("new_password") or ""
+                if len(new_password) < 6:
+                    return json_response(self, 400, {"error": "La contraseña debe tener al menos 6 caracteres"})
+                conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(new_password), auth_user["id"]))
+                conn.commit()
+                return json_response(self, 200, {"status": "ok"})
 
             user = get_auth_user(self, conn)
             if not user:
@@ -395,7 +395,7 @@ class RequestHandler(BaseHTTPRequestHandler):
                 data = output.getvalue().encode("utf-8")
                 self.send_response(200)
                 self.send_header("Content-Type", "text/csv; charset=utf-8")
-                self.send_header("Content-Disposition", 'attachment; filename="encuesta_cosam_lampa.csv"')
+                self.send_header("Content-Disposition", 'attachment; filename="encuesta_urgencia_salud_lampa.csv"')
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
@@ -411,7 +411,7 @@ class RequestHandler(BaseHTTPRequestHandler):
             body = read_json_body(self)
 
             if path == "/api/responses":
-                slug = body.get("center_slug", "cosam")
+                slug = body.get("center_slug", "sapu-lampa")
                 center = conn.execute("SELECT id FROM centers WHERE slug = ? AND active = 1", (slug,)).fetchone()
                 if not center:
                     return json_response(self, 404, {"error": "Centro de salud no válido"})
@@ -419,8 +419,8 @@ class RequestHandler(BaseHTTPRequestHandler):
                 now_cl = datetime.now(CHILE_TZ)
                 created_at_chile = now_cl.strftime("%d-%m-%Y %H:%M:%S")
                 date_chile = now_cl.strftime("%Y-%m-%d")
-                q17 = int(body.get("q17_satisfaccion") or 0)
-                q18 = (body.get("q18_abierta") or "").strip()
+                q17 = int(body.get("q10_satisfaccion") or body.get("q17_satisfaccion") or 0)
+                q18 = (body.get("q13_abierta") or body.get("q18_abierta") or "").strip()
 
                 conn.execute(
                     """
@@ -441,6 +441,17 @@ class RequestHandler(BaseHTTPRequestHandler):
                 if not user or not verify_password(password, user["password_hash"]):
                     return json_response(self, 401, {"error": "Correo o contraseña incorrectos"})
                 return json_response(self, 200, {"token": create_token({"user_id": user["id"], "role": user["role"]})})
+
+            if path == "/api/auth/change-password":
+                auth_user = get_auth_user(self, conn)
+                if not auth_user:
+                    return json_response(self, 401, {"error": "No autorizado"})
+                new_password = body.get("new_password") or ""
+                if len(new_password) < 6:
+                    return json_response(self, 400, {"error": "La contraseña debe tener al menos 6 caracteres"})
+                conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(new_password), auth_user["id"]))
+                conn.commit()
+                return json_response(self, 200, {"status": "ok"})
 
             user = get_auth_user(self, conn)
             if not user or user["role"] != "general_admin":
@@ -507,6 +518,17 @@ class RequestHandler(BaseHTTPRequestHandler):
     def handle_api_put(self, path):
         conn = get_connection()
         try:
+            if path == "/api/auth/change-password":
+                auth_user = get_auth_user(self, conn)
+                if not auth_user:
+                    return json_response(self, 401, {"error": "No autorizado"})
+                new_password = body.get("new_password") or ""
+                if len(new_password) < 6:
+                    return json_response(self, 400, {"error": "La contraseña debe tener al menos 6 caracteres"})
+                conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(new_password), auth_user["id"]))
+                conn.commit()
+                return json_response(self, 200, {"status": "ok"})
+
             user = get_auth_user(self, conn)
             if not user or user["role"] != "general_admin":
                 return json_response(self, 403, {"error": "Acceso denegado"})
@@ -523,6 +545,17 @@ class RequestHandler(BaseHTTPRequestHandler):
     def handle_api_delete(self, path):
         conn = get_connection()
         try:
+            if path == "/api/auth/change-password":
+                auth_user = get_auth_user(self, conn)
+                if not auth_user:
+                    return json_response(self, 401, {"error": "No autorizado"})
+                new_password = body.get("new_password") or ""
+                if len(new_password) < 6:
+                    return json_response(self, 400, {"error": "La contraseña debe tener al menos 6 caracteres"})
+                conn.execute("UPDATE users SET password_hash = ? WHERE id = ?", (hash_password(new_password), auth_user["id"]))
+                conn.commit()
+                return json_response(self, 200, {"status": "ok"})
+
             user = get_auth_user(self, conn)
             if not user or user["role"] != "general_admin":
                 return json_response(self, 403, {"error": "Acceso denegado"})
@@ -543,5 +576,5 @@ if __name__ == "__main__":
     restore_from_backup_if_empty()
     start_backup_scheduler()
     port = int(os.environ.get("PORT", 3001))
-    print(f"Servidor COSAM Lampa escuchando en http://127.0.0.1:{port}")
+    print(f"Servidor Urgencias Salud Lampa escuchando en http://127.0.0.1:{port}")
     ThreadingHTTPServer(("0.0.0.0", port), RequestHandler).serve_forever()

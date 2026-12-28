@@ -29,8 +29,8 @@ if (path === "/admin" || window.location.hash === "#/admin") {
   appEl.classList.add("admin-wide");
   mountAdmin(appEl);
 } else if (path.startsWith("/encuesta/")) {
-  const slug = path.split("/encuesta/")[1].replace(/\/+$/, "") || "cosam";
+  const slug = path.split("/encuesta/")[1].replace(/\/+$/, "") || "sapu-lampa";
   mountSurvey(appEl, slug);
 } else {
-  mountSurvey(appEl, "cosam");
+  mountSurvey(appEl, "sapu-lampa");
 }

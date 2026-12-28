@@ -6,18 +6,12 @@ from auth import hash_password
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATA_DIR = BASE_DIR / "data"
 DATA_DIR.mkdir(parents=True, exist_ok=True)
-DB_PATH = Path(os.environ.get("SQLITE_PATH", DATA_DIR / "encuesta_v2.db"))
+DB_PATH = Path(os.environ.get("SQLITE_PATH", DATA_DIR / "encuesta_urgencia.db"))
 
 INITIAL_CENTERS = [
-    ("COSAM Lampa", "cosam", 1),
-    ("COSAM Batuco", "cosam-batuco", 1),
-    ("SALA SIETE COLORES", "sala-siete-colores", 1),
-    ("CESFAM José Bauza Frau", "bauza-frau", 0),
-    ("CESFAM Batuco", "cesfam-batuco", 0),
-    ("CESFAM Juan Pablo II", "juan-pablo-ii", 0),
-    ("CECOSF Sol de Septiembre", "sol-de-septiembre", 0),
-    ("CECOSF Batuco", "cecosf-batuco", 0),
-    ("SAPU Lampa", "sapu-lampa", 0),
+    ("SAPU Lampa", "sapu-lampa", 1),
+    ("SUR Batuco", "sur-batuco", 1),
+    ("SUR JUAN PABLO II", "sur-juan-pablo-ii", 1),
 ]
 
 
@@ -83,7 +77,7 @@ def init_db():
         )
 
     admin_email = os.environ.get("ADMIN_EMAIL", "admin@saludlampa.cl").strip().lower()
-    admin_password = os.environ.get("ADMIN_PASSWORD", "CosamLampa2026!")
+    admin_password = os.environ.get("ADMIN_PASSWORD", "UrgenciaLampa2026!")
     admin_name = os.environ.get("ADMIN_NAME", "Administrador General")
 
     existing = cur.execute("SELECT id FROM users WHERE email = ?", (admin_email,)).fetchone()

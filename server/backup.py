@@ -54,11 +54,11 @@ def build_backup_csv() -> str:
 
 def push_backup_to_github() -> dict:
     token = os.environ.get("GITHUB_TOKEN", "").strip()
-    repo = os.environ.get("GITHUB_BACKUP_REPO", "juanpablojorquera/encuesta-cosam-lampa").strip()
-    file_path = "backups/respaldo_encuestas.csv"
+    repo = os.environ.get("GITHUB_BACKUP_REPO", "").strip()
+    file_path = "backups/respaldo_encuestas_urgencia.csv"
 
-    if not token:
-        return {"ok": False, "error": "Falta configurar la variable de entorno GITHUB_TOKEN"}
+    if not token or not repo:
+        return {"ok": False, "error": "Respaldo GitHub desactivado (configura GITHUB_TOKEN y GITHUB_BACKUP_REPO)"}
 
     api_url = f"https://api.github.com/repos/{repo}/contents/{file_path}"
     headers = {
@@ -116,9 +116,9 @@ def restore_from_backup_if_empty():
                 csv_text = f.read()
         else:
             token = os.environ.get("GITHUB_TOKEN", "").strip()
-            repo = os.environ.get("GITHUB_BACKUP_REPO", "juanpablojorquera/encuesta-cosam-lampa").strip()
-            if token:
-                api_url = f"https://api.github.com/repos/{repo}/contents/backups/respaldo_encuestas.csv"
+            repo = os.environ.get("GITHUB_BACKUP_REPO", "").strip()
+            if token and repo:
+                api_url = f"https://api.github.com/repos/{repo}/contents/backups/respaldo_encuestas_urgencia.csv"
                 req = urllib.request.Request(
                     api_url,
                     headers={

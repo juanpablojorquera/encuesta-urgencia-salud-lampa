@@ -6,7 +6,7 @@ export async function mountAdmin(appEl) {
   const fontCtrl = document.getElementById("font-controls");
   if (fontCtrl) fontCtrl.style.display = "none";
 
-  let token = localStorage.getItem("cosam_admin_token") || "";
+  let token = localStorage.getItem("urgencia_admin_token") || "";
   let currentUser = null;
   let activeTab = "stats";
   let filters = { center_id: "", date_from: "", date_to: "", day_of_week: "", hour_from: "", hour_to: "" };
@@ -23,7 +23,7 @@ export async function mountAdmin(appEl) {
     });
     if (res.status === 401) {
       token = "";
-      localStorage.removeItem("cosam_admin_token");
+      localStorage.removeItem("urgencia_admin_token");
       currentUser = null;
     }
     return res;
@@ -58,7 +58,7 @@ export async function mountAdmin(appEl) {
       const data = await res.json();
       if (!res.ok) return renderLogin(data.error || "Error al iniciar sesión");
       token = data.token;
-      localStorage.setItem("cosam_admin_token", token);
+      localStorage.setItem("urgencia_admin_token", token);
       await loadDashboard();
     });
   }
@@ -76,7 +76,7 @@ export async function mountAdmin(appEl) {
     appEl.innerHTML = `
       <div class="admin-header no-print">
         <div>
-          <h1 class="title-main" style="margin:0;">Panel Estadístico — Salud Lampa</h1>
+          <h1 class="title-main" style="margin:0;">Panel Estadístico — Urgencias Salud Lampa</h1>
           <div style="font-size:0.9rem; color:#475569;">Sesión: <strong>${currentUser.name}</strong> (${isGeneral ? "Administrador General" : (currentUser.centers.map((c) => c.name).join(", ") || "Usuario de Centro")})</div>
         </div>
         <div style="display:flex; gap:8px;">
@@ -107,7 +107,7 @@ export async function mountAdmin(appEl) {
 
     document.getElementById("btn-logout").addEventListener("click", () => {
       token = "";
-      localStorage.removeItem("cosam_admin_token");
+      localStorage.removeItem("urgencia_admin_token");
       renderLogin();
     });
 

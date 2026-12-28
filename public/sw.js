@@ -1,4 +1,4 @@
-const CACHE_NAME = "cosam-lampa-v1";
+const CACHE_NAME = "urgencia-lampa-v1";
 const ASSETS = ["/", "/index.html", "/styles.css", "/main.js", "/survey.js", "/icons.js", "/logo-salud.png"];
 
 self.addEventListener("install", (e) => {
