@@ -1,0 +1,2 @@
+﻿ID;Centro de Salud;Fecha y Hora (Chile);Día de la Semana;Hora;Satisfacción General (1-5);Aspectos a mejorar (abierta);Respuestas JSON
+1;SAPU Lampa;28-12-2026 15:44:41;Lunes;15:00;5;Prueba de respaldo automatico;"{""center_slug"": ""sapu-lampa"", ""q1_usted_es"": ""Paciente"", ""q2_servicio"": ""SAPU Lampa"", ""q3_horario"": ""Tarde (12:01 - 18:00)"", ""q10_satisfaccion"": 5, ""q13_abierta"": ""Prueba de respaldo automatico""}"
