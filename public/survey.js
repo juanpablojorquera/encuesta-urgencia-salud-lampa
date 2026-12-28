@@ -135,7 +135,7 @@ const QUESTIONS = [
   },
   {
     id: "q13_abierta",
-    type: "textarea",
+    type: "text",
     optional: true,
     icon: TOPIC_ICONS.claridad,
     title: "Comentarios o sugerencias adicionales (Opcional)"
