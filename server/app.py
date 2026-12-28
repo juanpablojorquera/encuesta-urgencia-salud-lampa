@@ -46,10 +46,12 @@ def json_response(handler, status, data):
     handler.wfile.write(body)
 
 
-def read_json_body(handler):
+def read_json_body(handler, max_bytes=10 * 1024 * 1024):
     length = int(handler.headers.get("Content-Length", 0))
     if length <= 0:
         return {}
+    if length > max_bytes:
+        raise ValueError("Payload demasiado grande")
     raw = handler.rfile.read(length).decode("utf-8")
     return json.loads(raw) if raw else {}
 
@@ -209,32 +211,17 @@ class RequestHandler(BaseHTTPRequestHandler):
             if path == "/api/auth/me":
                 return json_response(self, 200, {"user": user})
 
-            if path == "/api/admin/backup-now":
-                return json_response(self, 200, push_backup_to_github())
-
             if path == "/api/admin/db-backup":
                 if user["role"] != "general_admin":
                     return json_response(self, 403, {"error": "Acceso denegado"})
                 data = DB_PATH.read_bytes()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/octet-stream")
-                self.send_header("Content-Disposition", 'attachment; filename="respaldo_encuesta_cosam_lampa.db"')
+                self.send_header("Content-Disposition", 'attachment; filename="respaldo_encuesta_urgencia_lampa.db"')
                 self.send_header("Content-Length", str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
                 return
-
-            if path == "/api/admin/db-restore":
-                import base64
-                b64 = body.get("data_b64") or ""
-                raw_bytes = base64.b64decode(b64)
-                if not raw_bytes.startswith(b"SQLite format 3\x00"):
-                    return json_response(self, 400, {"error": "El archivo no es una base de datos SQLite válida."})
-                conn.close()
-                tmp_path = DB_PATH.with_suffix(".db.tmp")
-                tmp_path.write_bytes(raw_bytes)
-                tmp_path.replace(DB_PATH)
-                return json_response(self, 200, {"status": "ok"})
 
             if path == "/api/admin/centers":
                 if user["role"] == "general_admin":

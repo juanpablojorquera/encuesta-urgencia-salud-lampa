@@ -1,5 +1,14 @@
 const DAYS_ES = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
 
+function escapeHtml(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 export async function mountAdmin(appEl) {
   const brandEl = document.getElementById("brand-center-name");
   if (brandEl) brandEl.textContent = "Administración — Salud Lampa";
