@@ -3,6 +3,7 @@ import io
 import json
 import mimetypes
 import os
+import threading
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -432,6 +433,7 @@ class RequestHandler(BaseHTTPRequestHandler):
                     (center["id"], created_at_chile, date_chile, now_cl.weekday(), now_cl.hour, q17, q18, json.dumps(body, ensure_ascii=False)),
                 )
                 conn.commit()
+                threading.Thread(target=push_backup_to_github, daemon=True).start()
                 return json_response(self, 201, {"status": "ok", "created_at_chile": created_at_chile})
 
             if path == "/api/auth/login":

@@ -54,7 +54,7 @@ def build_backup_csv() -> str:
 
 def push_backup_to_github() -> dict:
     token = os.environ.get("GITHUB_TOKEN", "").strip()
-    repo = os.environ.get("GITHUB_BACKUP_REPO", "").strip()
+    repo = os.environ.get("GITHUB_BACKUP_REPO", "juanpablojorquera/encuesta-urgencia-salud-lampa").strip()
     file_path = "backups/respaldo_encuestas_urgencia.csv"
 
     if not token or not repo:
@@ -116,7 +116,7 @@ def restore_from_backup_if_empty():
                 csv_text = f.read()
         else:
             token = os.environ.get("GITHUB_TOKEN", "").strip()
-            repo = os.environ.get("GITHUB_BACKUP_REPO", "").strip()
+            repo = os.environ.get("GITHUB_BACKUP_REPO", "juanpablojorquera/encuesta-urgencia-salud-lampa").strip()
             if token and repo:
                 api_url = f"https://api.github.com/repos/{repo}/contents/backups/respaldo_encuestas_urgencia.csv"
                 req = urllib.request.Request(
